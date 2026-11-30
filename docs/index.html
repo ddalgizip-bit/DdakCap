@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>딱캡 DdakCap — 빠르고 가벼운 화면 캡처</title>
+<meta name="description" content="딱캡(DdakCap): Ctrl+Shift+A 한 번으로 영역·창·전체·스크롤 캡처, 바로 편집하고 기록에서 다시 복사하는 무료 Windows 캡처 도구">
+<meta name="author" content="이민우, Andy">
+<link rel="icon" href="ddakcap.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f8fc; --surface:#ffffff; --text:#141a26; --muted:#5b6475; --line:#e3e8f2;
+  --accent:#2569e6; --accent-2:#3d8bff; --accent-ink:#ffffff; --pop:#ffd000; --kbd:#eef2fa;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f131b; --surface:#171c27; --text:#e8ecf4; --muted:#9aa4b8; --line:#273044;
+    --accent:#4d8dff; --accent-2:#6aa2ff; --kbd:#222a3a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f131b; --surface:#171c27; --text:#e8ecf4; --muted:#9aa4b8; --line:#273044;
+  --accent:#4d8dff; --accent-2:#6aa2ff; --kbd:#222a3a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;color:var(--text);text-decoration:none}
+.brand img{width:34px;height:34px}
+.top nav a{margin-left:18px;color:var(--muted);text-decoration:none;font-weight:500}
+.top nav a:hover{color:var(--text)}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center;padding:48px 0 56px}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.15;margin:0 0 16px;font-weight:900;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p.lead{font-size:18px;color:var(--muted);margin:0 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:12px;font-weight:700;font-size:17px;text-decoration:none;border:1px solid transparent}
+.btn.primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 8px 24px -8px rgba(37,105,230,.55)}
+.btn.primary:hover{background:var(--accent-2)}
+.btn.ghost{border-color:var(--line);color:var(--text);background:var(--surface)}
+.meta{font-size:14px;color:var(--muted);margin-top:12px}
+.hero-art{display:flex;justify-content:center}
+.hero-art img{width:min(260px,70vw);filter:drop-shadow(0 24px 40px rgba(37,105,230,.35))}
+.keys{display:inline-flex;gap:6px;align-items:center}
+kbd{font-family:inherit;font-size:.9em;background:var(--kbd);border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;padding:2px 9px;font-weight:700;color:var(--text)}
+section{padding:44px 0;border-top:1px solid var(--line)}
+section h2{font-size:28px;margin:0 0 8px;font-weight:900;letter-spacing:-.01em}
+section p.sub{color:var(--muted);margin:0 0 26px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card .ic{width:40px;height:40px;border-radius:10px;background:color-mix(in srgb,var(--accent) 14%,transparent);display:grid;place-items:center;margin-bottom:12px}
+.card .ic svg{width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+th{background:color-mix(in srgb,var(--accent) 8%,var(--surface));font-weight:700}
+tr:last-child td{border-bottom:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+ol.steps{margin:0;padding-left:20px}
+ol.steps li{margin-bottom:10px}
+.note{background:color-mix(in srgb,var(--pop) 18%,var(--surface));border:1px solid color-mix(in srgb,var(--pop) 50%,var(--line));border-radius:12px;padding:14px 16px;font-size:15px}
+.terms li{margin-bottom:6px;color:var(--muted)}
+footer{padding:30px 0 50px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;padding-top:24px;text-align:left}
+  .hero-art{order:-1;justify-content:flex-start}
+  .hero-art img{width:120px}
+  .grid{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+  .top nav{display:none}
+  th,td{padding:10px 12px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#"><img src="ddakcap.png" alt="">딱캡</a>
+    <nav><a href="#features">기능</a><a href="#howto">사용법</a><a href="#install">설치</a><a href="https://github.com/ddalgizip-bit/DdakCap">GitHub</a></nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>딱 필요한 만큼,<br><em>딱캡</em>으로 캡처</h1>
+      <p class="lead"><span class="keys"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd></span> 한 번으로 영역·창·전체·스크롤 캡처.<br>바로 표시하고, 캡처 기록에서 언제든 다시 복사하세요.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/ddalgizip-bit/DdakCap/releases/latest/download/DdakCap_Setup.exe">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          무료 다운로드
+        </a>
+        <a class="btn ghost" href="https://github.com/ddalgizip-bit/DdakCap/releases">모든 버전</a>
+      </div>
+      <div class="meta">버전 1.1 · Windows 10/11 · 약 150KB · 관리자 권한 불필요</div>
+    </div>
+    <div class="hero-art"><img src="ddakcap.png" alt="딱캡 아이콘"></div>
+  </div>
+
+  <section id="features">
+    <h2>무엇이 다른가요</h2>
+    <p class="sub">Windows 기본 캡처 도구보다 빠르게 뜨고, 창 하나에서 캡처·편집·기록을 모두 처리합니다.</p>
+    <div class="grid">
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/></svg></div><h3>4가지 캡처</h3><p>드래그는 영역, 클릭은 창, F는 모니터 전체, S는 긴 페이지 스크롤 캡처.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div><h3>바로 편집</h3><p>사각형·화살표·펜·형광펜·텍스트·번호·모자이크·자르기, 실행취소까지.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></div><h3>캡처 기록</h3><p>캡처할 때마다 오른쪽에 쌓여요. 최대 50개, 프로그램을 꺼도 유지.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></div><h3>원클릭 복사</h3><p>캡처 즉시 클립보드에. 지난 캡처도 기록의 [복사] 버튼 한 번이면 끝.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 22h8M12 18v4"/></svg></div><h3>듀얼 모니터</h3><p>배율이 다른 모니터를 함께 써도 정확하게 캡처합니다.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>내 PC에만 저장</h3><p>인터넷 연결 없이 동작하고, 어떤 정보도 외부로 보내지 않습니다.</p></div>
+    </div>
+  </section>
+
+  <section id="howto">
+    <h2>사용법</h2>
+    <p class="sub">캡처는 <span class="keys"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd></span> 또는 작업표시줄 트레이 아이콘 클릭.</p>
+    <div class="two">
+      <table>
+        <tr><th colspan="2">캡처 화면</th></tr>
+        <tr><td>드래그</td><td>영역 캡처</td></tr>
+        <tr><td>창 위에서 클릭</td><td>그 창만 캡처</td></tr>
+        <tr><td><kbd>F</kbd> / <kbd>A</kbd></td><td>모니터 전체 / 모든 모니터</td></tr>
+        <tr><td><kbd>S</kbd> + 드래그</td><td>스크롤 캡처 (<kbd>Esc</kbd> 중지)</td></tr>
+        <tr><td><kbd>－</kbd> <kbd>＋</kbd></td><td>메뉴 크기 조절</td></tr>
+        <tr><td>우클릭 / <kbd>Esc</kbd></td><td>취소</td></tr>
+      </table>
+      <table>
+        <tr><th colspan="2">편집 창</th></tr>
+        <tr><td><kbd>R</kbd> <kbd>A</kbd> <kbd>P</kbd> <kbd>H</kbd></td><td>사각형 · 화살표 · 펜 · 형광펜</td></tr>
+        <tr><td><kbd>T</kbd> <kbd>N</kbd> <kbd>M</kbd> <kbd>C</kbd></td><td>텍스트 · 번호 · 모자이크 · 자르기</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd></td><td>실행취소 / 다시실행</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>S</kbd></td><td>복사 / 저장</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>복사 + 저장</td></tr>
+        <tr><td>기록 항목 클릭 · [복사]</td><td>다시 열기 · 바로 복사</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>설치</h2>
+    <div class="two">
+      <ol class="steps">
+        <li><a href="https://github.com/ddalgizip-bit/DdakCap/releases/latest/download/DdakCap_Setup.exe">DdakCap_Setup.exe</a>를 내려받아 실행합니다.</li>
+        <li>사용 조건에 동의하고 옵션(바탕화면 바로가기, 시작 시 자동 실행)을 고른 뒤 <b>설치</b>.</li>
+        <li>트레이에 파란 아이콘이 생기면 <span class="keys"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd></span>로 캡처하세요.</li>
+        <li>제거: Windows 설정 → 앱 → 설치된 앱 → 딱캡 → 제거</li>
+      </ol>
+      <div class="note"><b>"Windows의 PC 보호" 창이 뜨나요?</b><br>코드 서명 인증서가 없는 새 프로그램에 Windows가 띄우는 안내입니다. <b>추가 정보 → 실행</b>을 누르면 설치가 진행됩니다.</div>
+    </div>
+  </section>
+
+  <section id="terms">
+    <h2>사용 조건</h2>
+    <ul class="terms">
+      <li>개인·단체·기업 누구나 무료로 사용할 수 있습니다.</li>
+      <li>받은 설치 파일을 바꾸지 않은 그대로라면 자유롭게 나눠 줄 수 있습니다.</li>
+      <li>프로그램을 판매하거나 수정·변경한 파일을 배포할 수 없습니다.</li>
+      <li>"있는 그대로" 제공되며, 사용 중 생긴 손해에 대해 만든이는 책임지지 않습니다.</li>
+    </ul>
+  </section>
+
+  <footer>© 2026 이민우, Andy · 딱캡 (DdakCap) · <a href="https://github.com/ddalgizip-bit/DdakCap">github.com/ddalgizip-bit/DdakCap</a></footer>
+</div>
+</body>
+</html>
